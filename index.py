@@ -91,6 +91,11 @@ def is_heading(block):
     return bool(NUMBERED.match(text)) or (len(words) <= 9 and text[0].isupper() and not re.search(r"\d", text))
 
 
+# A sentence that opens a list, possibly followed by words from a table's side columns.
+LIST_OPEN = re.compile(r":(\s+(Not recommended|Context-specific recommendation|Recommended|Updated|Revalidated|Edited))*$")
+FIRST_SUB_ITEM = re.compile(r"^\d+\.1(?!\d)")
+
+
 def belongs_to(previous, text):
     """True if this block cannot be read without the one before it."""
     return (text[0].islower() or text[0] == "(" or len(text.split()) < 4 or bool(BULLET.match(text))
@@ -132,9 +137,18 @@ def units(text):
                     heading = (whole, page)
                 open_unit = False
                 continue
-            if (near and belongs_to(previous["text"], whole)
+            # "7.1" keeps the "7. ... only one of the following:" above it, across a table's side column.
+            between = []
+            if FIRST_SUB_ITEM.match(whole) and out:
+                # The side column's label can be its own short block between the two.
+                label = len(out) > 1 and len(out[-1]["text"].split()) <= 12 and not ENDS.search(out[-1]["text"])
+                lead = out[-2] if label else out[-1]
+                if page - lead["end_page"] <= 1 and LIST_OPEN.search(lead["text"]):
+                    between = [out.pop()["text"]] if label else ([] if open_unit or not heading[0] else [heading[0]])
+                    previous, near, open_unit = lead, True, True
+            if (near and (between or belongs_to(previous["text"], whole))
                     and len(previous["text"].split()) + len(whole.split()) <= MAX_JOINED):
-                previous["text"] = join([previous["text"], whole])
+                previous["text"] = join([previous["text"], *between, whole])
                 previous["end_page"] = page
             else:
                 path = " > ".join(h for h, seen in (numbered, heading) if h and page - seen <= HEADING_REACH)

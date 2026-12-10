@@ -346,6 +346,26 @@ class Fetching(unittest.TestCase):
             self.assertIn(source["licence"], fetch.LICENCES)
 
 
+class SubItems(unittest.TestCase):
+    def test_list_opening_stays_with_its_items_across_a_table_side_column(self):
+        text = ("7. Only one of the following should be used, as set out below:\n\nRecommended\n\nUpdated\n\n"
+                "Postpartum interventions to prevent bleeding\n\n7.1 Drug A is recommended for all births.\n")
+        got = [u["text"] for u in index.units(text)]
+        self.assertEqual(len(got), 1)
+        self.assertIn("Only one of the following", got[0])
+        self.assertIn("Postpartum interventions to prevent bleeding 7.1 Drug A", got[0])
+
+
+class SubItemsAfterALabel(unittest.TestCase):
+    def test_label_kept_as_its_own_block_does_not_separate_them(self):
+        text = ("7. Only one of the following should be used, as set out below:\n\nRecommended\n\n"
+                "Postpartum interventions to prevent postpartum haemorrhage\n\n7.1 Drug A is recommended for all births.\n")
+        got = [u["text"] for u in index.units(text)]
+        self.assertEqual(len(got), 1)
+        self.assertIn("Only one of the following", got[0])
+        self.assertIn("haemorrhage 7.1 Drug A", got[0])
+
+
 class Demo(unittest.TestCase):
     def test_demo_document_says_it_is_invented(self):
         meta = json.loads((ROOT / "demo/corpus/example-guideline/meta.json").read_text(encoding="utf-8"))

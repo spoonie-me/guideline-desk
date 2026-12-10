@@ -8,7 +8,7 @@ You ask a question about maternal or newborn care. A local model picks passages 
 
 ## Status
 
-> As of 10 December 2026: the tests pass on a Mac and on a Dell GB10. The 10 listed guidelines were downloaded and converted on the GB10. In a stand-in test there (`qwen3.8:27b` through Ollama, 20 questions, 5 runs each), 18 questions came out right in all 5 runs and 2 questions that have no answer got a wrong pick in 1 of 5 runs. The questions were written with AI help and not checked by a clinician. It has not been run in Portable Computer, and not on Windows.
+> As of 10 December 2026: the tests pass on a Mac and on a Dell GB10. The 10 listed guidelines were downloaded and converted on the GB10. In a stand-in test there (`qwen3.8:27b` through Ollama, 20 questions, 5 runs each), 18 questions came out right in all 5 runs and 2 questions that have no answer got a wrong pick in 1 of 5 runs. The questions were written with AI help and not checked by a clinician. It was then run once in Portable Computer on the same GB10 with PPLX 27B: one question (oxytocin dose to prevent postpartum haemorrhage), two tool calls, three quotes, which match PDF pages 12 and 38. That run showed one quote without the sentence saying to use only one of the listed drugs. That is fixed and tested, but the stand-in test and the run were made before the fix. Not run on Windows.
 
 ## Try it (no model, no network)
 
@@ -38,7 +38,7 @@ A file is stored only if its licence is printed in its own first pages.
 
 Ask: `Use only the Guideline Desk tools. Question: When is the first follow-up visit after birth? Report exactly what the tool returns. Do not search the web and do not add any text of your own.`
 
-Read the report file in `out/`. The chat answer is written by the model. The report is written by the code.
+Perplexity asks you to confirm adding the server (the window must be in front) and again before each tool use. Read the report file in `out/` inside the folder given as the second argument. The chat answer is written by the model. The report is written by the code.
 
 ## How it works
 
@@ -52,6 +52,7 @@ Read the report file in `out/`. The chat answer is written by the model. The rep
 - It can miss the right passage. The search matches words, not meaning. `NOT FOUND` does not mean the guidelines are silent.
 - The model can pick a passage that does not fit the question.
 - A quote is a block of text. It can hold more than one paragraph, or only part of one. The lines around it can change its meaning. Read the page.
+- A numbered list can still be separated from the sentence that introduces it. Read the page before acting on a list of options.
 - The nearest heading is a guess from the layout.
 - About a quarter of passages carry a "may be cut off" warning, often lists and table pieces.
 - Text comes from PDF conversion. Tables and two-column pages can come out in the wrong order. Check numbers against the PDF.
