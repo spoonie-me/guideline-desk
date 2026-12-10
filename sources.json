@@ -1,0 +1,101 @@
+[
+ {
+  "id": "who-maternal-2025",
+  "title": "WHO recommendations on maternal health: guidelines approved by the WHO Guidelines Review Committee, second edition",
+  "year": 2025,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/handle/10665/380666",
+  "pdf_url": "https://iris.who.int/bitstreams/12fdb499-733d-4614-aafc-88dcbbb3c829/download",
+  "note": ""
+ },
+ {
+  "id": "who-postnatal-2022",
+  "title": "WHO recommendations on maternal and newborn care for a positive postnatal experience",
+  "year": 2022,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/handle/10665/352658",
+  "pdf_url": "https://iris.who.int/bitstreams/73dec697-c033-449c-8323-1cd04a8d8f20/download",
+  "note": "A corrigendum dated 26 May 2022 exists on the WHO page and may not be in this file."
+ },
+ {
+  "id": "who-intrapartum-2018",
+  "title": "WHO recommendations: intrapartum care for a positive childbirth experience",
+  "year": 2018,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/handle/10665/260178",
+  "pdf_url": "https://iris.who.int/bitstreams/ba043cf7-cba4-484d-bf7e-ec79c4102d54/download",
+  "note": ""
+ },
+ {
+  "id": "who-pph-2025",
+  "title": "Consolidated guidelines for the prevention, diagnosis and treatment of postpartum haemorrhage",
+  "year": 2025,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/handle/10665/382923",
+  "pdf_url": "https://iris.who.int/bitstreams/88bf11a5-93b6-4d6b-bdaa-856b46c8ed3c/download",
+  "note": ""
+ },
+ {
+  "id": "who-preterm-2022",
+  "title": "WHO recommendations for care of the preterm or low-birth-weight infant",
+  "year": 2022,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/handle/10665/363697",
+  "pdf_url": "https://iris.who.int/bitstreams/707c8feb-e4e4-4e5c-b029-b78202c67cc7/download",
+  "note": ""
+ },
+ {
+  "id": "who-newborn-2017",
+  "title": "WHO recommendations on newborn health: guidelines approved by the WHO Guidelines Review Committee",
+  "year": 2017,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/handle/10665/259269",
+  "pdf_url": "https://iris.who.int/bitstreams/e3ae29ae-a7f2-47f8-b1ce-bed3e3b2a971/download",
+  "note": "WHO said on 3 December 2026 that this publication is being updated."
+ },
+ {
+  "id": "who-complications-2017",
+  "title": "Managing complications in pregnancy and childbirth: a guide for midwives and doctors, 2nd edition",
+  "year": 2017,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/handle/10665/255760",
+  "pdf_url": "https://iris.who.int/bitstreams/3bda1306-da5d-487d-b2ad-aff995112a7a/download",
+  "note": "Parts are older than newer WHO guidance on bleeding and blood pressure."
+ },
+ {
+  "id": "who-infant-infections-2024",
+  "title": "WHO recommendations for management of serious bacterial infections in infants aged 0-59 days",
+  "year": 2024,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/bitstreams/3ae5bd43-7196-43d2-8c77-be8725e21823/download",
+  "pdf_url": "https://iris.who.int/bitstreams/3ae5bd43-7196-43d2-8c77-be8725e21823/download",
+  "note": ""
+ },
+ {
+  "id": "who-pocketbook-2022",
+  "title": "Pocket book of primary health care for children and adolescents (WHO Regional Office for Europe)",
+  "year": 2022,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/bitstreams/a484e069-51b4-4f27-933f-18d025350299/download",
+  "pdf_url": "https://iris.who.int/bitstreams/a484e069-51b4-4f27-933f-18d025350299/download",
+  "note": "Covers all of childhood, not only newborns."
+ },
+ {
+  "id": "who-sepsis-2017",
+  "title": "Statement on maternal sepsis",
+  "year": 2017,
+  "licence": "CC BY-NC-SA 3.0 IGO",
+  "source_url": "https://iris.who.int/bitstreams/0a290090-d59f-4937-ae06-f678ee638308/download",
+  "pdf_url": "https://iris.who.int/bitstreams/0a290090-d59f-4937-ae06-f678ee638308/download",
+  "note": "A definition and statement, not a treatment guideline."
+ },
+ {
+  "id": "nz-hypertension-2022",
+  "title": "Diagnosis and Treatment of Hypertension and Pre-eclampsia in Pregnancy in Aotearoa New Zealand (Te Whatu Ora)",
+  "year": 2022,
+  "licence": "CC BY 4.0",
+  "source_url": "https://static.info.content.health.nz/docs/health-pros/topics/maternity/national/HTN-Pre-eclampsia-Guideline.pdf",
+  "pdf_url": "https://static.info.content.health.nz/docs/health-pros/topics/maternity/national/HTN-Pre-eclampsia-Guideline.pdf",
+  "note": ""
+ }
+]

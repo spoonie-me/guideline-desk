@@ -1,0 +1,68 @@
+# Guideline Desk
+
+What do the guidelines say? In their own words, with the page.
+
+You ask a question about maternal or newborn care. A local model picks passages from guidelines stored on your machine. Plain code copies them word for word, with document, year, page and licence. If the model picks nothing, the report says `NOT FOUND`.
+
+**A lookup, not a decision tool. Not clinical advice. No patient data. Not affiliated with or endorsed by WHO or any publisher.**
+
+## Status
+
+> As of 10 December 2026: the code tests pass on a Mac. It has not been run in Portable Computer, not run on Windows or the GB10, and not yet tried on the real guidelines. The demo uses a made-up guideline.
+
+## Try it (no model, no network)
+
+Python 3.9 or newer. No packages to install. On Windows use `python` in place of `python3`.
+
+```bash
+python3 -m unittest discover -s tests
+python3 tools/smoke_test.py
+```
+
+## Get the guidelines
+
+The repo ships no guideline text. `fetch.py` downloads them to your machine, 10 seconds apart. It needs `pdftotext` (Linux: `sudo apt install poppler-utils`, Mac: `brew install poppler`).
+
+```bash
+python3 fetch.py --list
+python3 fetch.py --all
+```
+
+A file is stored only if its licence is printed in its own first pages.
+
+## Add it to Portable Computer
+
+1. Settings > Local Inference: download PPLX 27B. Pick it under Local in the model menu.
+2. Settings > MCP servers > Add server > Local (stdio). Name: `guideline-desk`. Command: the full path to Python. Argument: the full path to `server.py`.
+3. For the real guidelines, set `GUIDELINE_DESK_DIR` to the full path of the `library` folder. Without it, the made-up demo is used.
+
+Ask: `Use only the Guideline Desk tools. Question: When is the first follow-up visit after birth? Report exactly what the tool returns. Do not search the web and do not add any text of your own.`
+
+Read the report file in `out/`. The chat answer is written by the model. The report is written by the code.
+
+## How it works
+
+1. Code splits each guideline into paragraphs and keeps the page and heading.
+2. A word search picks up to 20 candidate passages.
+3. The model sends back only passage ids, at most 5, marked `ANSWERS` or `RELATED`.
+4. Code copies those passages into the report. An id that was not offered is a `BAD PICK` and is ignored.
+
+## What it cannot do
+
+- It can miss the right passage. The search matches words, not meaning. `NOT FOUND` does not mean the guidelines are silent.
+- The model can pick a passage that does not fit the question.
+- A quote is one paragraph. The lines around it can change its meaning. Read the page.
+- Text comes from PDF conversion. Tables and two-column pages can come out in the wrong order. Check numbers against the PDF.
+- Tables are not removed. Figure captions and blocks that start with a source credit are.
+- It does not check for newer versions. Look at the publisher's page.
+- English only. Patient-detail detection catches some dates, long numbers and titles with names, not all.
+
+## What leaves the machine
+
+Only `fetch.py` uses the network, to download from `iris.who.int` and `static.info.content.health.nz`. The server makes no network calls. It reads `corpus/` and writes `out/` inside its folder. It does not control what Portable Computer itself sends: keep the local model selected and decline cloud steps.
+
+## Licences
+
+Code: Apache 2.0. Guideline text is not part of this repo and keeps its publisher's licence. Most WHO documents listed here are CC BY-NC-SA 3.0 IGO: non-commercial, share-alike, cite the source. The New Zealand guideline is CC BY 4.0. The demo guideline is invented.
+
+Built with AI coding help.
