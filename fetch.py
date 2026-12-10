@@ -11,6 +11,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -18,13 +19,17 @@ import time
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
 HOSTS = {"iris.who.int", "static.info.content.health.nz"}
 DELAY = 10  # seconds. iris.who.int asks for this in robots.txt
 MAX_PDF = 150_000_000
-LICENCES = {"CC BY-NC-SA 3.0 IGO": ["cc by-nc-sa 3.0 igo"],
-            "CC BY 4.0": ["creative commons attribution 4.0 international"]}
+# Wording that applies to the whole work, not to a photo or a table inside it.
+LICENCES = {"CC BY-NC-SA 3.0 IGO": ["licence: cc by-nc-sa 3.0 igo",
+                                    "this work is available under the cc by-nc-sa 3.0 igo"],
+            "CC BY 4.0": ["this work is licensed under the creative commons attribution 4.0 international"]}
+FRONT_PAGES = 12
 
 
 def check_url(url):
@@ -50,17 +55,46 @@ def download(url):
     return data
 
 
+def local(tag):
+    return tag.rsplit("}", 1)[-1]
+
+
+def layout_to_text(xhtml):
+    """Rebuild text from pdftotext word positions. Plain pdftotext output deletes line-end hyphens ('4-' '6')."""
+    root = ElementTree.fromstring(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", xhtml))
+    out = []
+    for number, page in enumerate((e for e in root.iter() if local(e.tag) == "page"), 1):
+        chunks = []
+        for block in (e for e in page.iter() if local(e.tag) == "block"):
+            lines, bottom = [], None
+            for line in (e for e in block if local(e.tag) == "line"):
+                top, low = float(line.get("yMin")), float(line.get("yMax"))
+                if bottom is not None and top - bottom > 0.45 * (low - top):  # visible gap: new paragraph
+                    lines.append("")
+                words = " ".join(w.text for w in line if local(w.tag) == "word" and w.text)
+                lines.append(words)
+                bottom = low
+            chunks.append("\n".join(lines))
+        if chunks:
+            out.append(f"[[page {number}]]\n" + "\n\n".join(chunks) + "\n")
+    return "".join(out)
+
+
 def to_text(pdf):
     if not shutil.which("pdftotext"):
         raise ValueError("pdftotext is not installed (Linux: apt install poppler-utils, Mac: brew install poppler)")
-    done = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, check=True, timeout=600)
-    pages = done.stdout.decode("utf-8", "replace").split("\f")
-    return "".join(f"[[page {n}]]\n{page.rstrip()}\n" for n, page in enumerate(pages, 1) if page.strip())
+    done = subprocess.run(["pdftotext", "-bbox-layout", "-enc", "UTF-8", str(pdf), "-"],
+                          capture_output=True, check=True, timeout=600)
+    return layout_to_text(done.stdout.decode("utf-8", "replace"))
 
 
 def licence_printed(text, wanted):
     """The notice printed in the document itself decides, not the catalogue record."""
-    front = " ".join(text.split("[[page 12]]")[0].lower().split())
+    parts = re.split(r"^\[\[page (\d+)\]\]$", text, flags=re.M)
+    front = " ".join(" ".join(body for n, body in zip(parts[1::2], parts[2::2])
+                              if int(n) < FRONT_PAGES).lower().split())
+    if "all rights reserved" in front:
+        return False
     return any(phrase in front for phrase in LICENCES.get(wanted, []))
 
 

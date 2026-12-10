@@ -91,13 +91,21 @@ def plain(value):
     return re.sub(r"([\\`*_\[\]|!~#])", r"\\\1", text)
 
 
+def where(passage):
+    if passage["end_page"] == passage["page"]:
+        return f"PDF page {passage['page']}"
+    return f"PDF pages {passage['page']} to {passage['end_page']}"
+
+
 def entry(number, passage, documents):
     meta = documents[passage["doc"]]
-    source = [f"{plain(meta['title'])}, {meta['year']}", f"PDF page {passage['page']}"]
+    source = [f"{plain(meta['title'])}, {meta['year']}", where(passage)]
     if passage["heading"]:
-        source.append(f"under: {plain(passage['heading'])}")
+        source.append(f"nearest heading found (may be wrong): {plain(passage['heading'])}")
     lines = [f"### Quote {number}", "", f"> {plain(passage['text'])}", "", "- Source: " + ". ".join(source),
              f"- Licence: {plain(meta['licence'])}", f"- Link: <{meta['source_url']}>"]
+    if passage["fragment"]:
+        lines.append("- WARNING: this quote may start or end in the middle of a sentence. Read the page before using it")
     if passage["part"]:
         lines.append(f"- This is part {passage['part']} of a longer paragraph. Read the rest on that page")
     if passage["also_in"]:
@@ -156,8 +164,9 @@ def answer_with_quotes(question, picks):
     path = safe_files.write_output(ROOT, f"answer-{digest}.md", "\n".join(out) + "\n")
     return {"result": result, "report_saved_to": str(path), "bad_picks": bad,
             "quotes": [{"id": k, "role": role, "text": offered[k]["text"],
+                        "may_be_cut_off": offered[k]["fragment"],
                         "source": f"{documents[offered[k]['doc']]['title']}, {documents[offered[k]['doc']]['year']}, "
-                                  f"PDF page {offered[k]['page']}"} for k, role in chosen.items()],
+                                  + where(offered[k])} for k, role in chosen.items()],
             "tell_the_user": f"{result}. Not clinical advice. Open the report and read the quotes there."}
 
 

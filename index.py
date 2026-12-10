@@ -5,10 +5,18 @@ import re
 from collections import Counter
 
 PAGE = re.compile(r"^\[\[page (\d+)\]\]$")
-NUMBERED = re.compile(r"^(?:(?:chapter|section|part|annex)\s+\d+|\d+(?:\.\d+)*\.?)\s+[A-Z]", re.I)
-CREDIT = re.compile(r"^(?:source|reproduced (?:from|with)|adapted (?:from|with))\b", re.I)
-CAPTION = re.compile(r"^(?:fig\.|figure)\s*\d", re.I)
+NUMBERED = re.compile(r"^(?:(?:Chapter|CHAPTER|Section|SECTION|Part|PART|Annex|ANNEX)\s+\d+|\d+(?:\.\d+)*\.?)\s+[A-Z]")
+CREDIT = re.compile(r"^(?:sources?:|(?:reproduced|adapted) (?:with permission|from:))", re.I)
+CAPTION = re.compile(r"^(?:Fig\.|Figure)\s*\d")
+# A line with any of these can carry a verdict or a dose. It is never treated as a header, footer or heading.
+CARRIES = re.compile(r"(?i)\b(?:not|no|never|avoid|stop|only|unless|except|recommended|mg|mcg|ml|iu|kg|units?|hours?|"
+                     r"days?|weeks?|minutes?|daily|dose)\b|[µμ%<>≤≥]|\d\s*g\b")
+BULLET = re.compile(r"^(?:[•▪●◦–—·*-]\s|\(?[a-z]\)\s|\(?[ivx]+\)\s)")
+FOLIO = re.compile(r"\d{1,4}|(?=[ivxl])x{0,3}l?x{0,3}(?:ix|iv|v?i{0,3})")
+ENDS = re.compile(r"[.!?)\]”\"'][\d,–-]*$")
 MAX_WORDS = 250
+MAX_JOINED = 600  # words. Tables have no full stops and would otherwise join without end
+HEADING_REACH = 2  # pages. An older heading is more likely wrong than useful
 STOP = set("a an and are as at be been by can do does for from has have how i if in is it its may not of on or "
            "should that the their there these this to was we were what when which who will with would".split())
 
@@ -29,14 +37,30 @@ def pages(text):
     return [(number, lines) for number, lines in found if any(lines)]
 
 
+def edges(lines):
+    """Positions of the first and last printed line of a page."""
+    full = [i for i, line in enumerate(lines) if line]
+    return {full[0], full[-1]} if full else set()
+
+
 def running_lines(all_pages):
-    """Headers and footers: the same line (digits ignored) at the top or bottom of many pages."""
+    """Headers and footers: the same line (digits ignored) first or last on many pages."""
     seen = Counter()
     for _, lines in all_pages:
-        full = [line for line in lines if line]
-        seen.update({re.sub(r"\d+", "#", line) for line in full[:2] + full[-2:]})
-    limit = max(4, len(all_pages) // 5)
+        seen.update({re.sub(r"\d+", "#", lines[i]) for i in edges(lines) if not CARRIES.search(lines[i])})
+    limit = max(4, len(all_pages) * 35 // 100)
     return {line for line, count in seen.items() if count >= limit}
+
+
+def without_furniture(lines, drop):
+    """Take out running headers, footers and page numbers, only where they stand apart at the edge of a page."""
+    lines = list(lines)
+    for _ in range(2):  # a footer and a page number can both sit there
+        for i in edges(lines):
+            alone = (i == 0 or not lines[i - 1]) and (i == len(lines) - 1 or not lines[i + 1])
+            if alone and (re.sub(r"\d+", "#", lines[i]) in drop or FOLIO.fullmatch(lines[i])):
+                lines[i] = ""
+    return lines
 
 
 def blocks(lines):
@@ -62,16 +86,23 @@ def join(block):
 def is_heading(block):
     text = join(block)
     words = text.split()
-    if len(block) > 2 or len(words) > 14 or text[-1] in ".,;:":
+    if len(block) > 2 or len(words) > 14 or text[-1] in ".,;:" or CARRIES.search(text):
         return False
     return bool(NUMBERED.match(text)) or (len(words) <= 9 and text[0].isupper() and not re.search(r"\d", text))
 
 
+def belongs_to(previous, text):
+    """True if this block cannot be read without the one before it."""
+    return (text[0].islower() or text[0] == "(" or len(text.split()) < 4 or bool(BULLET.match(text))
+            or not ENDS.search(previous))
+
+
 def split_long(text):
-    if len(text.split()) <= MAX_WORDS:
+    """Only plain prose is split. A list stays with the words that introduce it."""
+    if len(text.split()) <= MAX_WORDS or ":" in text or "•" in text:
         return [text]
     parts, current = [], []
-    for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z(•])", text):
+    for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z(])", text):
         if current and sum(len(s.split()) for s in current) + len(sentence.split()) > MAX_WORDS:
             parts.append(" ".join(current))
             current = []
@@ -79,34 +110,52 @@ def split_long(text):
     return parts + [" ".join(current)]
 
 
-def passages(doc_id, text):
-    """Every passage of one document, in order. The same text gives the same ids."""
+def units(text):
+    """Blocks of one document with page range and nearest heading, joined where one needs the other."""
     all_pages = pages(text)
     drop = running_lines(all_pages)
-    out, seen, numbered, heading = [], Counter(), "", ""
+    out, numbered, heading, open_unit = [], ("", 0), ("", 0), False
     for page, lines in all_pages:
-        kept = [line for line in lines if re.sub(r"\d+", "#", line) not in drop and not re.fullmatch(r"[\divxlc]+", line)]
-        for block in blocks(kept):
+        for block in blocks(without_furniture(lines, drop)):
             whole = join(block)
             # Third-party credits and figure captions are left out (their reuse terms can differ).
-            if CAPTION.match(whole) or any(CREDIT.match(line) for line in block) or re.search(r"\.{5,}", whole):
+            caption = CAPTION.match(whole) and not ENDS.search(whole) and len(whole.split()) < 30
+            if CREDIT.match(block[0]) or caption or re.search(r"\.{5,}", whole):
                 continue
-            if is_heading(block):
+            previous = out[-1] if open_unit else None
+            near = previous and page - previous["end_page"] <= 1
+            unfinished = near and not ENDS.search(previous["text"])
+            if is_heading(block) and not (unfinished and previous["text"].endswith(":")):
                 if NUMBERED.match(whole):
-                    numbered, heading = whole, ""
+                    numbered, heading = (whole, page), ("", 0)
                 else:
-                    heading = whole
+                    heading = (whole, page)
+                open_unit = False
                 continue
-            if len(whole.split()) < 4:
-                continue
-            parts = split_long(whole)
-            for number, part in enumerate(parts, 1):
-                digest = hashlib.sha256(f"{doc_id}|{page}|{part}".encode()).hexdigest()[:8]
-                seen[digest] += 1
-                out.append({"id": f"{doc_id}-p{page}-{digest}" + (f"-{seen[digest]}" if seen[digest] > 1 else ""),
-                            "doc": doc_id, "page": page, "text": part,
-                            "heading": " > ".join(h for h in (numbered, heading) if h),
-                            "part": f"{number} of {len(parts)}" if len(parts) > 1 else ""})
+            if (near and belongs_to(previous["text"], whole)
+                    and len(previous["text"].split()) + len(whole.split()) <= MAX_JOINED):
+                previous["text"] = join([previous["text"], whole])
+                previous["end_page"] = page
+            else:
+                path = " > ".join(h for h, seen in (numbered, heading) if h and page - seen <= HEADING_REACH)
+                out.append({"page": page, "end_page": page, "text": whole, "heading": path})
+                open_unit = True
+    return out
+
+
+def passages(doc_id, text):
+    """Every passage of one document, in order. The same text gives the same ids."""
+    out, seen = [], Counter()
+    for unit in units(text):
+        parts = split_long(unit["text"])
+        for number, part in enumerate(parts, 1):
+            digest = hashlib.sha256(f"{doc_id}|{unit['page']}|{part}".encode()).hexdigest()[:8]
+            seen[digest] += 1
+            out.append({"id": f"{doc_id}-p{unit['page']}-{digest}" + (f"-{seen[digest]}" if seen[digest] > 1 else ""),
+                        "doc": doc_id, "page": unit["page"], "end_page": unit["end_page"], "text": part,
+                        "heading": unit["heading"],
+                        "fragment": bool(BULLET.match(part)) or part[0].islower() or not ENDS.search(part),
+                        "part": f"{number} of {len(parts)}" if len(parts) > 1 else ""})
     return out
 
 
@@ -127,7 +176,7 @@ class Index:
     def __init__(self, items, years):
         unique = {}
         for item in sorted(items, key=lambda p: -years.get(p["doc"], 0)):
-            key = " ".join(re.findall(r"[a-z0-9<>=≤≥.%]+", item["text"].lower()))
+            key = " ".join(item["text"].split())  # only truly identical words are merged
             if key in unique:
                 if item["doc"] != unique[key]["doc"] and item["doc"] not in unique[key]["also_in"]:
                     unique[key]["also_in"].append(item["doc"])

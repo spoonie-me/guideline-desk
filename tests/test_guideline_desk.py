@@ -109,6 +109,75 @@ class Splitting(Base):
         self.assertEqual(len(index.Index(items, {}).search("Zed units")), 2)
 
 
+def words(text):
+    return [p["text"] for p in index.passages("d", text)]
+
+
+class NothingThatMattersIsLost(unittest.TestCase):
+    def test_footer_lines_with_negation_or_dose_stay(self):
+        text = "".join(f"[[page {n}]]\nCase {n} of this condition is\nnot recommended.\n" for n in range(1, 7))
+        self.assertEqual(sum("not recommended." in w for w in words(text)), 6)
+        doses = "".join(f"[[page {n}]]\nThe invented plan {n} uses\n{n} mg daily\n" for n in range(1, 7))
+        self.assertEqual(" ".join(words(doses)).count("mg daily"), 6)
+
+    def test_short_words_are_not_taken_for_page_numbers(self):
+        self.assertIn("is ill", words("Do not send the baby home if the baby is\nill")[0])
+        self.assertIn("iv", words("Give the invented medicine\niv\nafter the birth.")[0])
+        self.assertNotIn("42", " ".join(words("A full sentence stands here.\n\n42")))
+
+    def test_verdicts_stay_with_their_recommendation(self):
+        for verdict in ("Not recommended", "(Not recommended)"):
+            found = words(f"The invented medicine Zed is described here.\n\n{verdict}\n\n"
+                          "Another medicine is offered to all people.")
+            self.assertIn(verdict, found[0])
+        self.assertEqual(index.passages("d", "Not recommended\n\nZed is offered to all people.")[0]["heading"], "")
+
+    def test_dose_cell_is_not_a_heading(self):
+        found = index.passages("d", "10 mg every 6 hours\n\nAn unrelated sentence stands here.")
+        self.assertEqual(found[0]["heading"], "")
+
+    def test_lead_in_keeps_its_list(self):
+        found = words("Do not give:\n\n• the invented medicine Zed to people in group A\n\n"
+                      "• the invented medicine Qux to anyone.")
+        self.assertEqual(len(found), 1)
+        self.assertTrue(found[0].startswith("Do not give:"))
+
+    def test_sentence_across_pages_is_joined(self):
+        found = index.passages("d", "[[page 1]]\nStaff should not under any circumstances\n[[page 2]]\n"
+                                    "give the invented medicine Zed.")
+        self.assertEqual((len(found), found[0]["page"], found[0]["end_page"]), (1, 1, 2))
+
+    def test_cut_off_text_is_flagged(self):
+        self.assertTrue(index.passages("d", "give the invented medicine Zed during labour.")[0]["fragment"])
+        self.assertFalse(index.passages("d", "Give the invented medicine Zed during labour.")[0]["fragment"])
+
+    def test_old_heading_is_not_carried_far(self):
+        text = "[[page 1]]\nPeople with a test condition\n\nFirst sentence here now.\n[[page 9]]\nA much later sentence here."
+        self.assertEqual(index.passages("d", text)[-1]["heading"], "")
+
+    def test_microgram_and_gram_are_not_merged(self):
+        items = index.passages("a", "Give 100 µg of Zed.") + index.passages("b", "Give 100 g of Zed.")
+        self.assertEqual(len(index.Index(items, {}).search("Zed")), 2)
+
+    def test_a_line_starting_with_source_inside_a_sentence_stays(self):
+        self.assertIn("do not give Zed", words("Find the\nsource of infection and do not give Zed before that.")[0])
+
+    def test_hyphens_survive_pdf_extraction(self):
+        line = '<line yMin="{0}" yMax="{1}"><word>{2}</word></line>'
+        page = ('<html xmlns="http://www.w3.org/1999/xhtml"><body><doc><page><flow><block>'
+                + line.format(0, 10, "every 4-") + line.format(12, 22, "6 hours.")
+                + line.format(40, 50, "A new paragraph starts here.") + "</block></flow></page></doc></body></html>")
+        text = fetch.layout_to_text(page)
+        self.assertEqual([p["text"] for p in index.passages("d", text)], ["every 4-6 hours.", "A new paragraph starts here."])
+
+
+class JoiningHasALimit(unittest.TestCase):
+    def test_table_like_text_does_not_join_without_end(self):
+        found = index.passages("d", "\n\n".join(f"row {n} value alpha beta" for n in range(400)))
+        self.assertTrue(all(len(p["text"].split()) <= index.MAX_JOINED for p in found))
+        self.assertTrue(all(p["fragment"] for p in found))
+
+
 class Answers(Base):
     def test_quote_is_word_for_word_with_source_and_licence(self):
         key = self.first("medicine Zed", "Zed")
@@ -233,6 +302,12 @@ class Fetching(unittest.TestCase):
         for url in ("http://iris.who.int/x", "https://iris.who.int.evil.example/x", "file:///etc/passwd"):
             with self.assertRaises(ValueError):
                 fetch.check_url(url)
+
+    def test_a_photo_licence_or_a_late_page_does_not_count(self):
+        notice = "Licence: CC BY-NC-SA 3.0 IGO"
+        for text in (f"[[page 40]]\n{notice}", "[[page 1]]\nCover photo CC BY-NC-SA 3.0 IGO",
+                     f"[[page 1]]\nAll rights reserved.\n{notice}"):
+            self.assertFalse(fetch.licence_printed(text, "CC BY-NC-SA 3.0 IGO"))
 
     def test_licence_must_be_printed_in_the_document(self):
         self.assertTrue(fetch.licence_printed("[[page 2]]\nLicence: CC BY-NC-SA\n3.0 IGO", "CC BY-NC-SA 3.0 IGO"))

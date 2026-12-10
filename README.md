@@ -42,7 +42,7 @@ Read the report file in `out/`. The chat answer is written by the model. The rep
 
 ## How it works
 
-1. Code splits each guideline into paragraphs and keeps the page and heading.
+1. Code splits each guideline into blocks of text and keeps the page and the nearest heading. Blocks that cannot stand alone (a list, a verdict, a sentence running onto the next page) are joined to what comes before.
 2. A word search picks up to 20 candidate passages.
 3. The model sends back only passage ids, at most 5, marked `ANSWERS` or `RELATED`.
 4. Code copies those passages into the report. An id that was not offered is a `BAD PICK` and is ignored.
@@ -51,9 +51,10 @@ Read the report file in `out/`. The chat answer is written by the model. The rep
 
 - It can miss the right passage. The search matches words, not meaning. `NOT FOUND` does not mean the guidelines are silent.
 - The model can pick a passage that does not fit the question.
-- A quote is one paragraph. The lines around it can change its meaning. Read the page.
+- A quote is a block of text. It can hold more than one paragraph, or only part of one. The lines around it can change its meaning. Read the page.
+- The nearest heading is a guess from the layout.
 - Text comes from PDF conversion. Tables and two-column pages can come out in the wrong order. Check numbers against the PDF.
-- Tables are not removed. Figure captions and blocks that start with a source credit are.
+- Tables are not removed. Short figure captions, contents lines, and blocks that start with a source credit are.
 - It does not check for newer versions. Look at the publisher's page.
 - English only. Patient-detail detection catches some dates, long numbers and titles with names, not all.
 
