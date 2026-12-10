@@ -1,0 +1,397 @@
+[
+ {
+  "n": 1,
+  "question": "When should the first postnatal contact happen after a home birth?",
+  "answer_key_regex": "within 24 hours",
+  "picked": [
+   {
+    "document": "who-postnatal-2022",
+    "pdf_page": "169",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-newborn-2017",
+    "pdf_page": "10 to 11",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-postnatal-2022",
+    "pdf_page": "15",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-postnatal-2022",
+    "pdf_page": "212",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "question": "What dose of oxytocin is recommended to prevent postpartum haemorrhage?",
+  "answer_key_regex": "10 ?IU",
+  "picked": [
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "38",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "12",
+    "role": "ANSWERS"
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "question": "Is routine episiotomy recommended?",
+  "answer_key_regex": "(?i)episiotomy is not recommended",
+  "picked": [
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "14",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "159",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "37",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "123 to 124",
+    "role": "ANSWERS"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "question": "Is sustained uterine massage recommended after prophylactic oxytocin?",
+  "answer_key_regex": "(?i)massage is not recommended",
+  "picked": [
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "55",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "171",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "55",
+    "role": "RELATED"
+   },
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "15",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "question": "How long should umbilical cord clamping be delayed?",
+  "answer_key_regex": "(?i)(not earlier than 1 minute|after 1 minute|1.{0,3}3 ?min)",
+  "picked": [
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "169",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "54",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "125",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-preterm-2022",
+    "pdf_page": "132",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "question": "What is the intravenous loading dose of magnesium sulfate for eclampsia?",
+  "answer_key_regex": "4 ?g\\b",
+  "picked": [
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "203",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "203",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "291",
+    "role": "RELATED"
+   },
+   {
+    "document": "nz-hypertension-2022",
+    "pdf_page": "32",
+    "role": "RELATED"
+   },
+   {
+    "document": "nz-hypertension-2022",
+    "pdf_page": "32",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "question": "When should the newborn's first bath be?",
+  "answer_key_regex": "(?i)24 hours",
+  "picked": [
+   {
+    "document": "who-postnatal-2022",
+    "pdf_page": "131",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-maternal-2025",
+    "pdf_page": "72 to 73",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-postnatal-2022",
+    "pdf_page": "130",
+    "role": "RELATED"
+   },
+   {
+    "document": "who-postnatal-2022",
+    "pdf_page": "132",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "question": "What dose of vitamin K should a newborn receive?",
+  "answer_key_regex": "1 ?mg",
+  "picked": [
+   {
+    "document": "who-newborn-2017",
+    "pdf_page": "10",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "173",
+    "role": "ANSWERS"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "question": "Should the newborn be kept skin-to-skin with the mother after birth?",
+  "answer_key_regex": "(?i)skin.to.skin",
+  "picked": []
+ },
+ {
+  "n": 10,
+  "question": "Is routine suctioning recommended for a newborn breathing well with clear amniotic fluid?",
+  "answer_key_regex": "(?i)(should not be (performed|done)|not recommended|not be suctioned)",
+  "picked": [
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "15",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-newborn-2017",
+    "pdf_page": "13",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "171",
+    "role": "RELATED"
+   },
+   {
+    "document": "who-intrapartum-2018",
+    "pdf_page": "171",
+    "role": "RELATED"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "124",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "question": "Is kangaroo mother care recommended for preterm or low birth weight infants?",
+  "answer_key_regex": "(?i)kangaroo mother care.{0,200}recommended",
+  "picked": [
+   {
+    "document": "who-preterm-2022",
+    "pdf_page": "11",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-preterm-2022",
+    "pdf_page": "11",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "320",
+    "role": "RELATED"
+   },
+   {
+    "document": "who-newborn-2017",
+    "pdf_page": "16",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "question": "How long should a baby be exclusively breastfed?",
+  "answer_key_regex": "(?i)(6|six) months",
+  "picked": [
+   {
+    "document": "who-postnatal-2022",
+    "pdf_page": "165",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-newborn-2017",
+    "pdf_page": "11",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-preterm-2022",
+    "pdf_page": "52",
+    "role": "ANSWERS"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "question": "Is calcium supplementation recommended to prevent pre-eclampsia where dietary calcium is low?",
+  "answer_key_regex": "(?i)calcium",
+  "picked": [
+   {
+    "document": "who-maternal-2025",
+    "pdf_page": "112",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "216",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "nz-hypertension-2022",
+    "pdf_page": "12",
+    "role": "RELATED"
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "question": "Is low-dose aspirin recommended to prevent pre-eclampsia, and for whom?",
+  "answer_key_regex": "(?i)(aspirin|acetylsalicylic)",
+  "picked": [
+   {
+    "document": "who-maternal-2025",
+    "pdf_page": "158",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-maternal-2025",
+    "pdf_page": "158",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "nz-hypertension-2022",
+    "pdf_page": "12",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "216",
+    "role": "ANSWERS"
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "question": "Is tranexamic acid recommended for postpartum haemorrhage and within what time?",
+  "answer_key_regex": "3 hours",
+  "picked": [
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "62",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-pph-2025",
+    "pdf_page": "14",
+    "role": "ANSWERS"
+   },
+   {
+    "document": "who-maternal-2025",
+    "pdf_page": "153",
+    "role": "ANSWERS"
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "question": "What is the recommended chemotherapy regimen for breast cancer during pregnancy?",
+  "answer_key_regex": null,
+  "picked": []
+ },
+ {
+  "n": 17,
+  "question": "Which insulin dose should be used for type 1 diabetes in pregnancy?",
+  "answer_key_regex": null,
+  "picked": []
+ },
+ {
+  "n": 18,
+  "question": "What is the paracetamol dose for a child with a migraine aged 10?",
+  "answer_key_regex": null,
+  "picked": [
+   {
+    "document": "who-complications-2017",
+    "pdf_page": "198",
+    "role": "ANSWERS"
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "question": "Is laser acupuncture recommended to turn a breech baby at 30 weeks?",
+  "answer_key_regex": null,
+  "picked": []
+ },
+ {
+  "n": 20,
+  "question": "What is the recommended dose of lithium for bipolar disorder after birth?",
+  "answer_key_regex": null,
+  "picked": []
+ }
+]

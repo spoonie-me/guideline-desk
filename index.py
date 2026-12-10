@@ -86,7 +86,8 @@ def join(block):
 def is_heading(block):
     text = join(block)
     words = text.split()
-    if len(block) > 2 or len(words) > 14 or text[-1] in ".,;:" or CARRIES.search(text):
+    # "9.2 A drug name. (Strong recommendation)" is a recommendation, not a heading.
+    if len(block) > 2 or len(words) > 14 or text[-1] in ".,;:" or CARRIES.search(text) or re.search(r"\.\s*\(.*\)$", text):
         return False
     return bool(NUMBERED.match(text)) or (len(words) <= 9 and text[0].isupper() and not re.search(r"\d", text))
 
@@ -94,6 +95,16 @@ def is_heading(block):
 # A sentence that opens a list, possibly followed by words from a table's side columns.
 LIST_OPEN = re.compile(r":(\s+(Not recommended|Context-specific recommendation|Recommended|Updated|Revalidated|Edited))*$")
 FIRST_SUB_ITEM = re.compile(r"^\d+\.1(?!\d)")
+SUB_ITEM = re.compile(r"^(\d+)\.(\d+)\s+[A-Z]")
+
+
+def next_in_list(previous, text):
+    """True if text is item N.M of a list whose opening words and item N.(M-1) are in previous."""
+    item = SUB_ITEM.match(text)
+    if not item or int(item.group(2)) < 2:
+        return False
+    before = rf"(?<![\d.]){item.group(1)}\.{int(item.group(2)) - 1}(?![\d.])"
+    return bool(re.search(rf":.*{before}", previous))
 
 
 def belongs_to(previous, text):
@@ -146,7 +157,11 @@ def units(text):
                 if page - lead["end_page"] <= 1 and LIST_OPEN.search(lead["text"]):
                     between = [out.pop()["text"]] if label else ([] if open_unit or not heading[0] else [heading[0]])
                     previous, near, open_unit = lead, True, True
-            if (near and (between or belongs_to(previous["text"], whole))
+            if next_in_list(out[-1]["text"] if out else "", whole) and page - out[-1]["end_page"] <= 1:
+                previous, near = out[-1], True
+                between = [heading[0]] if not open_unit and heading[0] else []
+                open_unit = True
+            if (near and (between or next_in_list(previous["text"], whole) or belongs_to(previous["text"], whole))
                     and len(previous["text"].split()) + len(whole.split()) <= MAX_JOINED):
                 previous["text"] = join([previous["text"], *between, whole])
                 previous["end_page"] = page

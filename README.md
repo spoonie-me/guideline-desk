@@ -12,20 +12,22 @@ You ask a question about maternal or newborn care. A local model picks passages 
 
 ## The card and flowchart (demo)
 
-Each lookup also writes a one-screen card (`out/answer-….html`): WHO's own tag when the answering quotes agree, the quotes, the page and any warning. The card holds no model-written text. A question about preventing bleeding after birth also links a fixed flowchart. **Demo only: not checked by a clinician.**
+Each lookup also writes a short card (`out/answer-….html`): the quotes, page, nearest heading and any warning, plus WHO's own tag only when nothing in the answering quotes disagrees, limits it or looks cut off. No quote or label is written by the model. The card does show the question as the model sent it. A question about preventing bleeding after birth also links a fixed flowchart. **Demo only: not checked by a clinician.**
 
 ## Try it (no model, no network)
 
 Python 3.9 or newer. No packages to install. On Windows use `python` in place of `python3`.
 
 ```bash
+git clone https://github.com/spoonie-me/guideline-desk.git
+cd guideline-desk
 python3 -m unittest discover -s tests
 python3 tools/smoke_test.py
 ```
 
 ## Get the guidelines
 
-Apart from the flowchart (see Licences), the repo ships no guideline text. `fetch.py` downloads them to your machine, 10 seconds apart. It needs `pdftotext` (Linux: `sudo apt install poppler-utils`, Mac: `brew install poppler`).
+Apart from the flowchart (see Licences), the repo ships no guideline text. `fetch.py` downloads them to your machine, 10 seconds apart. It needs `pdftotext` (Linux: `sudo apt install poppler-utils`, Mac: `brew install poppler`). Fetching on Windows is untested: you would need a Poppler build with `pdftotext` on your PATH.
 
 ```bash
 python3 fetch.py --list
@@ -39,6 +41,7 @@ A file is stored only if its licence is printed in its own first pages.
 1. Settings > Local Inference: download PPLX 27B. Pick it under Local in the model menu.
 2. Settings > MCP servers > Add server > Local (stdio). Name: `guideline-desk`. Command: the full path to Python. Argument: the full path to `server.py`.
 3. For the real guidelines, add a second argument: the full path to the `library` folder (or set `GUIDELINE_DESK_DIR`). Without it, the made-up demo is used.
+4. Optional: add `skill/guideline-desk/SKILL.md` as a skill, so the model follows the lookup steps without the long prompt below. The test runs used the prompt.
 
 Ask: `Use only the Guideline Desk tools. Question: When is the first follow-up visit after birth? Report exactly what the tool returns. Do not search the web and do not add any text of your own.`
 
@@ -70,7 +73,7 @@ Perplexity asks you to confirm adding the server (the window must be in front) a
 
 ## What leaves the machine
 
-Only `fetch.py` uses the network, to download from `iris.who.int` and `static.info.content.health.nz`. The server makes no network calls. It reads `corpus/` and writes `out/` inside its folder. It does not control what Portable Computer itself sends: keep the local model selected and decline cloud steps.
+Only `fetch.py` uses the network, to download from `iris.who.int` and `static.info.content.health.nz`. The server makes no network calls. It reads its own files and `corpus/`, and writes only to `out/` inside the guideline folder. It does not control what Portable Computer itself sends: keep the local model selected and decline cloud steps.
 
 ## Licences
 

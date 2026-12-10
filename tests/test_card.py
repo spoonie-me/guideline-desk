@@ -27,6 +27,22 @@ class Card(unittest.TestCase):
         self.assertEqual(card.verdict([yes, {"text": "Z. Not recommended"}]), "")
         self.assertEqual(card.verdict([{"text": "No tag here."}]), "")
 
+    def test_no_tag_when_the_advice_is_limited_or_cut_off(self):
+        yes = quote("X (Recommended)")[0]
+        for text in ("Y. (Recommended only in the context of rigorous research)",
+                     "A is not recommended. (Not recommended) B may be used. (Recommended)"):
+            self.assertEqual(card.verdict([{"text": text}]), "")
+        self.assertEqual(card.verdict([yes, {"text": "Routine use of A is not recommended in women with B."}]), "")
+        self.assertEqual(card.verdict([{**yes, "fragment": True}]), "")
+        self.assertEqual(card.verdict([{**yes, "part": "1 of 2"}]), "")
+
+    def test_heading_and_part_warning_are_on_the_card(self):
+        passage, meta, role, where = quote("X.")
+        passage.update(heading="Women with <severe> disease", part="1 of 2")
+        page = card.render("QUOTES FOUND", "q", [(passage, meta, role, where)], "")
+        self.assertIn("Women with &lt;severe&gt; disease", page)
+        self.assertIn("Part 1 of 2", page)
+
     def test_document_warning_is_on_the_card(self):
         passage, meta, role, where = quote("X.")
         page = card.render("QUOTES FOUND", "q", [(passage, {**meta, "note": "Older guidance"}, role, where)], "")

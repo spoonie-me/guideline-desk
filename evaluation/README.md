@@ -8,6 +8,10 @@ PPLX 27B, local, on a Dell GB10. One run per question, new chat each time. Quest
 - Not answerable: correct only if nothing is marked as answering.
 - No question was sent twice.
 
+The answer key for each question and the document, page and role of every picked passage are in [picks-2026-12-10.json](picks-2026-12-10.json). Quote text is not copied here.
+
+The code was tightened after the run (card tags, list joining, warnings). On the same 10 documents this changed no passage, and all 52 quoted passages are identical.
+
 ## Result
 - Answerable: 14 correct, 1 missed, 0 with no matching passage.
 - Not answerable: 4 correct, 1 wrong.

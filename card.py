@@ -1,9 +1,15 @@
-"""The one-screen card. Written by code: quotes copied, nothing summarised, no model-written text."""
+"""The short card. Written by code: quotes and labels are never written by the model."""
 import html
 import re
 
-VERDICT = re.compile(r"\((Not recommended|Recommended|Context-specific recommendation)[^()]*\)\s*$")
-BARE_VERDICT = re.compile(r"\b(Not recommended|Recommended|Context-specific recommendation)\s*$")
+# Only the exact bracketed tag at the end counts. "(Recommended only in research)" is not a "Recommended".
+VERDICT = re.compile(r"\((Not recommended|Recommended|Context-specific recommendation)\)\s*$")
+NOT = re.compile(r"(?i)\bnot\s+(be\s+)?recommended\b")
+LIMITED = re.compile(r"(?i)context[- ]specific|recommended only|only in (the context|specific)")
+YES = re.compile(r"(?i)\(recommended\)")
+# What must not appear in any answering quote for the tag to be shown.
+AGAINST = {"Recommended": (NOT, LIMITED), "Not recommended": (YES, LIMITED),
+           "Context-specific recommendation": (NOT, YES)}
 LABELS = {"QUOTES FOUND": "Quotes found", "NO DIRECT ANSWER (related passages only)": "No direct answer",
           "NOT FOUND": "Not found", "Recommended": "Recommended", "Not recommended": "Not recommended",
           "Context-specific recommendation": "Only in some settings"}
@@ -11,10 +17,12 @@ DEMO = "DEMO. Not checked by a clinician. Not for patient care. Not made or endo
 
 
 def verdict(answers):
-    """WHO's own tag, only when the answering quotes that carry one agree."""
-    marked = [m.group(1) for m in (VERDICT.search(p["text"]) for p in answers) if m]
-    other = [m.group(1) for m in (BARE_VERDICT.search(p["text"]) for p in answers) if m]
-    return marked[0] if marked and len(set(marked + other)) == 1 else ""
+    """WHO's own tag, or nothing. Any sign of disagreement, a limit or a cut-off quote means no tag."""
+    tags = {m.group(1) for m in (VERDICT.search(p["text"]) for p in answers) if m}
+    if len(tags) != 1 or any(p.get("fragment") or p.get("part") for p in answers):
+        return ""
+    tag = tags.pop()
+    return "" if any(rule.search(p["text"]) for p in answers for rule in AGAINST[tag]) else tag
 
 
 def render(result, question, quotes, flowchart):
@@ -33,7 +41,7 @@ def render(result, question, quotes, flowchart):
            "display:block;margin-top:8px}.warn{color:#7a1212}</style>",
            f"<p class='demo'>{e(DEMO)}</p>"]
     if question is not None:
-        out.append(f"<p>{e(question)}</p>")
+        out.append(f"<p><small>Question, as the model sent it:</small>{e(question)}</p>")
     out.append(f"<h1>{e(LABELS[result])}</h1>")
     if tag:
         out.append(f"<p>WHO marks a quoted passage: <span class='tag {tag.split()[0]}'>{e(LABELS[tag])}</span></p>")
@@ -46,6 +54,10 @@ def render(result, question, quotes, flowchart):
                                         if link.startswith("https://") else "") + "</small>")
         if meta.get("note"):
             out.append(f"<small class='warn'>Warning about this document: {e(str(meta['note']))}</small>")
+        if passage.get("heading"):
+            out.append(f"<small>Nearest heading found (may be wrong): {e(passage['heading'])}</small>")
+        if passage.get("part"):
+            out.append(f"<small class='warn'>Part {e(passage['part'])} of a longer paragraph. Read the rest.</small>")
         if passage["fragment"]:
             out.append("<small class='warn'>May be cut off. Read the page before using it.</small>")
         out.append("</article>")
