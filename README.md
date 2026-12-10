@@ -10,11 +10,9 @@ You ask a question about maternal or newborn care. A local model picks passages 
 
 > As of 10 December 2026: the tests pass on a Mac and on a Dell GB10. The 10 listed guidelines were downloaded and converted on the GB10. In a stand-in test there (`qwen3.8:27b` through Ollama, 20 questions, 5 runs each), 18 questions came out right in all 5 runs and 2 questions that have no answer got a wrong pick in 1 of 5 runs. The questions were written with AI help and not checked by a clinician. It was then run once in Portable Computer on the same GB10 with PPLX 27B: one question (oxytocin dose to prevent postpartum haemorrhage), two tool calls, three quotes, which match PDF pages 12 and 38. That run showed one quote without the sentence saying to use only one of the listed drugs. That is fixed and tested, but the stand-in test and the run were made before the fix. Not run on Windows.
 
-## The card, French and flowchart (demo)
+## The card and flowchart (demo)
 
-Each lookup also writes a one-screen card (`out/answer-….html`): WHO's own tag when the answering quotes agree, the quotes, the page and any warning. Ask for French and the model adds a translation under each quote. Code leaves it out if numbers, units or a "not" do not match. Passing that check does not mean the translation is right. A question about preventing bleeding after birth also links a fixed flowchart. **Demo only: not checked by a clinician.**
-
-In one Portable Computer run on 10 December 2026 with French, the model sent four answer requests over about 2 minutes, and one of four translations was left out by the check.
+Each lookup also writes a one-screen card (`out/answer-….html`): WHO's own tag when the answering quotes agree, the quotes, the page and any warning. The card holds no model-written text. A question about preventing bleeding after birth also links a fixed flowchart. **Demo only: not checked by a clinician.**
 
 ## Try it (no model, no network)
 
@@ -66,7 +64,7 @@ Perplexity asks you to confirm adding the server (the window must be in front) a
 - It does not check for newer versions. Look at the publisher's page.
 - It does not include a children's pocket book or any guideline whose own pages do not print an open licence, so newborn care has gaps.
 - Guidelines from different countries can give different doses. Check which document a quote is from.
-- Quotes are English. French is a machine translation.
+- English only.
 - Older and newer guidelines can disagree. A warning is shown only for documents it has been written for.
 - Patient-detail detection catches some dates, long numbers and titles with names, not all.
 
