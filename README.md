@@ -34,7 +34,7 @@ A file is stored only if its licence is printed in its own first pages.
 
 1. Settings > Local Inference: download PPLX 27B. Pick it under Local in the model menu.
 2. Settings > MCP servers > Add server > Local (stdio). Name: `guideline-desk`. Command: the full path to Python. Argument: the full path to `server.py`.
-3. For the real guidelines, set `GUIDELINE_DESK_DIR` to the full path of the `library` folder. Without it, the made-up demo is used.
+3. For the real guidelines, add a second argument: the full path to the `library` folder (or set `GUIDELINE_DESK_DIR`). Without it, the made-up demo is used.
 
 Ask: `Use only the Guideline Desk tools. Question: When is the first follow-up visit after birth? Report exactly what the tool returns. Do not search the web and do not add any text of your own.`
 

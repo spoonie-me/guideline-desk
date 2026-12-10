@@ -6,6 +6,7 @@ import html
 import json
 import os
 import re
+import sys
 from pathlib import Path
 
 import safe_files
@@ -188,4 +189,6 @@ TOOLS = {
 }
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:  # the guideline folder can be given as an argument
+        ROOT = Path(sys.argv[1]).expanduser()
     serve("guideline-desk", TOOLS)

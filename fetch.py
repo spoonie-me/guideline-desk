@@ -207,7 +207,7 @@ def main():
         except Exception as exc:
             failed.append(key)
             print(f"FAILED  {key}: {exc}")
-    print(f"Folder: {library}\nSet GUIDELINE_DESK_DIR to that folder when you add the server.")
+    print(f"Folder: {library}\nGive that folder as the second argument when you add the server.")
     if failed:
         sys.exit(1)
 
