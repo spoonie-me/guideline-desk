@@ -8,7 +8,7 @@ You ask a question about maternal or newborn care. A local model picks passages 
 
 ## Status
 
-> As of 10 December 2026: the code tests pass on a Mac. It has not been run in Portable Computer, not run on Windows or the GB10, and not yet tried on the real guidelines. The demo uses a made-up guideline.
+> As of 10 December 2026: the tests pass on a Mac and on a Dell GB10. The 10 listed guidelines were downloaded and converted on the GB10. In a stand-in test there (`qwen3.8:27b` through Ollama, 20 questions, 5 runs each), 18 questions came out right in all 5 runs and 2 questions that have no answer got a wrong pick in 1 of 5 runs. The questions were written with AI help and not checked by a clinician. It has not been run in Portable Computer, and not on Windows.
 
 ## Try it (no model, no network)
 
@@ -53,9 +53,12 @@ Read the report file in `out/`. The chat answer is written by the model. The rep
 - The model can pick a passage that does not fit the question.
 - A quote is a block of text. It can hold more than one paragraph, or only part of one. The lines around it can change its meaning. Read the page.
 - The nearest heading is a guess from the layout.
+- About a quarter of passages carry a "may be cut off" warning, often lists and table pieces.
 - Text comes from PDF conversion. Tables and two-column pages can come out in the wrong order. Check numbers against the PDF.
 - Tables are not removed. Short figure captions, contents lines, and blocks that start with a source credit are.
 - It does not check for newer versions. Look at the publisher's page.
+- It does not include a children's pocket book or any guideline whose own pages do not print an open licence, so newborn care has gaps.
+- Guidelines from different countries can give different doses. Check which document a quote is from.
 - English only. Patient-detail detection catches some dates, long numbers and titles with names, not all.
 
 ## What leaves the machine

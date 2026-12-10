@@ -340,7 +340,7 @@ class Fetching(unittest.TestCase):
 
     def test_sources_are_complete_and_allowed(self):
         sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
-        self.assertEqual(len({s["id"] for s in sources}), 11)
+        self.assertEqual(len({s["id"] for s in sources}), 10)
         for source in sources:
             fetch.check_url(source["pdf_url"])
             self.assertIn(source["licence"], fetch.LICENCES)
