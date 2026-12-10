@@ -163,12 +163,37 @@ class NothingThatMattersIsLost(unittest.TestCase):
         self.assertIn("do not give Zed", words("Find the\nsource of infection and do not give Zed before that.")[0])
 
     def test_hyphens_survive_pdf_extraction(self):
-        line = '<line yMin="{0}" yMax="{1}"><word>{2}</word></line>'
+        line = '<line xMin="72" xMax="200" yMin="{0}" yMax="{1}"><word>{2}</word></line>'
         page = ('<html xmlns="http://www.w3.org/1999/xhtml"><body><doc><page><flow><block>'
                 + line.format(0, 10, "every 4-") + line.format(12, 22, "6 hours.")
                 + line.format(40, 50, "A new paragraph starts here.") + "</block></flow></page></doc></body></html>")
         text = fetch.layout_to_text(page)
         self.assertEqual([p["text"] for p in index.passages("d", text)], ["every 4-6 hours.", "A new paragraph starts here."])
+
+
+def page(*blocks):
+    """blocks of lines; a line is (y, [(x0, x1, word)])."""
+    xml = '<doc><page height="842">'
+    for block in blocks:
+        xml += "<block>"
+        for y, words in block:
+            xml += f'<line xMin="{words[0][0]}" xMax="{words[-1][1]}" yMin="{y}" yMax="{y + 12}">'
+            xml += "".join(f'<word xMin="{a}" xMax="{b}">{w}</word>' for a, b, w in words) + "</line>"
+        xml += "</block>"
+    return xml + "</page></doc>"
+
+
+class TablesFromPositions(unittest.TestCase):
+    def test_a_side_column_is_not_dropped_into_the_sentence(self):
+        cells = [[(y, [(449, 509, "Recommended")])] for y in (99, 138, 164)]
+        row = [(319, [(160, 400, "Massage is not recommended"), (410, 440, "as"), (449, 465, "Not"),
+                      (468, 524, "recommended")]),
+               (331, [(177, 429, "to prevent bleeding.")])]
+        found = [p["text"] for p in index.passages("d", fetch.layout_to_text(page(*cells, row)))]
+        self.assertTrue(any("not recommended as to prevent bleeding. Not recommended" in t for t in found), found)
+
+    def test_sideways_header_footnote_letter_and_page_number_go(self):
+        self.assertEqual(fetch.layout_to_text(page([(805, [(28, 34, "6")])], [(647, [(71, 73, "a")])])), "")
 
 
 class JoiningHasALimit(unittest.TestCase):

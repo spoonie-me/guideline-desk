@@ -11,7 +11,7 @@ CAPTION = re.compile(r"^(?:Fig\.|Figure)\s*\d")
 # A line with any of these can carry a verdict or a dose. It is never treated as a header, footer or heading.
 CARRIES = re.compile(r"(?i)\b(?:not|no|never|avoid|stop|only|unless|except|recommended|mg|mcg|ml|iu|kg|units?|hours?|"
                      r"days?|weeks?|minutes?|daily|dose)\b|[µμ%<>≤≥]|\d\s*g\b")
-BULLET = re.compile(r"^(?:[•▪●◦–—·*-]\s|\(?[a-z]\)\s|\(?[ivx]+\)\s)")
+BULLET = re.compile(r"^(?:[\u25a0•▪●◦–—·*-]\s|\(?[a-z]\)\s|\(?[ivx]+\)\s)")
 FOLIO = re.compile(r"\d{1,4}|(?=[ivxl])x{0,3}l?x{0,3}(?:ix|iv|v?i{0,3})")
 ENDS = re.compile(r"[.!?)\]”\"'][\d,–-]*$")
 MAX_WORDS = 250
