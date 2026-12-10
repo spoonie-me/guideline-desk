@@ -10,6 +10,12 @@ You ask a question about maternal or newborn care. A local model picks passages 
 
 > As of 10 December 2026: the tests pass on a Mac and on a Dell GB10. The 10 listed guidelines were downloaded and converted on the GB10. In a stand-in test there (`qwen3.8:27b` through Ollama, 20 questions, 5 runs each), 18 questions came out right in all 5 runs and 2 questions that have no answer got a wrong pick in 1 of 5 runs. The questions were written with AI help and not checked by a clinician. It was then run once in Portable Computer on the same GB10 with PPLX 27B: one question (oxytocin dose to prevent postpartum haemorrhage), two tool calls, three quotes, which match PDF pages 12 and 38. That run showed one quote without the sentence saying to use only one of the listed drugs. That is fixed and tested, but the stand-in test and the run were made before the fix. Not run on Windows.
 
+## The card, French and flowchart (demo)
+
+Each lookup also writes a one-screen card (`out/answer-….html`): WHO's own tag when the answering quotes agree, the quotes, the page and any warning. Ask for French and the model adds a translation under each quote. Code leaves it out if numbers, units or a "not" do not match. Passing that check does not mean the translation is right. A question about preventing bleeding after birth also links a fixed flowchart. **Demo only: not checked by a clinician.**
+
+In one Portable Computer run on 10 December 2026 with French, the model sent four answer requests over about 2 minutes, and one of four translations was left out by the check.
+
 ## Try it (no model, no network)
 
 Python 3.9 or newer. No packages to install. On Windows use `python` in place of `python3`.
@@ -21,7 +27,7 @@ python3 tools/smoke_test.py
 
 ## Get the guidelines
 
-The repo ships no guideline text. `fetch.py` downloads them to your machine, 10 seconds apart. It needs `pdftotext` (Linux: `sudo apt install poppler-utils`, Mac: `brew install poppler`).
+Apart from the flowchart (see Licences), the repo ships no guideline text. `fetch.py` downloads them to your machine, 10 seconds apart. It needs `pdftotext` (Linux: `sudo apt install poppler-utils`, Mac: `brew install poppler`).
 
 ```bash
 python3 fetch.py --list
@@ -60,7 +66,9 @@ Perplexity asks you to confirm adding the server (the window must be in front) a
 - It does not check for newer versions. Look at the publisher's page.
 - It does not include a children's pocket book or any guideline whose own pages do not print an open licence, so newborn care has gaps.
 - Guidelines from different countries can give different doses. Check which document a quote is from.
-- English only. Patient-detail detection catches some dates, long numbers and titles with names, not all.
+- Quotes are English. French is a machine translation.
+- Older and newer guidelines can disagree. A warning is shown only for documents it has been written for.
+- Patient-detail detection catches some dates, long numbers and titles with names, not all.
 
 ## What leaves the machine
 
@@ -68,6 +76,6 @@ Only `fetch.py` uses the network, to download from `iris.who.int` and `static.in
 
 ## Licences
 
-Code: Apache 2.0. Guideline text is not part of this repo and keeps its publisher's licence. Most WHO documents listed here are CC BY-NC-SA 3.0 IGO: non-commercial, share-alike, cite the source. The New Zealand guideline is CC BY 4.0. The demo guideline is invented.
+Code: Apache 2.0. Guideline text is not part of this repo and keeps its publisher's licence. Most WHO documents listed here are CC BY-NC-SA 3.0 IGO: non-commercial, share-alike, cite the source. The New Zealand guideline is CC BY 4.0. `flowchart/pph-prevention.html` is adapted from the 2025 WHO postpartum haemorrhage guideline and is under CC BY-NC-SA 3.0 IGO, not Apache. WHO has not endorsed it. The demo guideline is invented.
 
 Built with AI coding help.

@@ -9,12 +9,14 @@ import re
 import sys
 from pathlib import Path
 
+import card
 import safe_files
 from index import Index, passages
 from mcp_stdio import serve
 
 ROOT = Path(os.environ.get("GUIDELINE_DESK_DIR") or Path(__file__).parent / "demo").expanduser()
 MAX_DOC_BYTES = 8_000_000
+FLOWCHART = Path(__file__).parent / "flowchart" / "pph-prevention.html"
 MAX_PICKS = 5
 SHORTLIST = 20
 MAX_QUESTION = 500
@@ -120,15 +122,18 @@ def entry(number, passage, documents):
 def answer_with_quotes(question, picks):
     documents, found = shortlist(question)
     offered = {p["id"]: p for p in found}
-    chosen, bad = {}, []
+    chosen, french, bad = {}, {}, []
     for pick in picks:
         key, role = pick["id"], pick["role"].strip().upper()
         if role not in ROLES:
             raise ValueError(f"role must be one of {list(ROLES)}")
         if key not in offered:
             bad.append(key)
-        elif key not in chosen or role == "ANSWERS":
-            chosen[key] = role
+        else:
+            if key not in chosen or role == "ANSWERS":
+                chosen[key] = role
+            if pick.get("french", "").strip():
+                french[key] = pick["french"].strip()
     if len(chosen) > MAX_PICKS:
         raise ValueError(f"at most {MAX_PICKS} passages. Send only the ones that matter")
     answers = [k for k, role in chosen.items() if role == "ANSWERS"]
@@ -163,7 +168,16 @@ def answer_with_quotes(question, picks):
         out.append(f"- BAD PICK, ignored and not replaced: {plain(', '.join(bad))}")
     out.append(f"- Documents searched: {len(documents)}")
     path = safe_files.write_output(ROOT, f"answer-{digest}.md", "\n".join(out) + "\n")
-    return {"result": result, "report_saved_to": str(path), "bad_picks": bad,
+    chart = ""
+    if (FLOWCHART.is_file() and re.search(r"(?i)\bprevent", question)
+            and any(offered[k]["doc"] == "who-pph-2025" for k in answers)):
+        chart = safe_files.write_output(ROOT, FLOWCHART.name, FLOWCHART.read_text(encoding="utf-8")).name
+    quotes = [(offered[k], documents[offered[k]["doc"]], chosen[k], where(offered[k])) for k in answers + related]
+    page = safe_files.write_output(ROOT, f"answer-{digest}.html",
+                                   card.render(result, None if private else question, quotes, french, chart))
+    refused = {k: card.french_problem(offered[k]["text"], t) for k, t in french.items()}
+    return {"result": result, "card_saved_to": str(page), "report_saved_to": str(path), "bad_picks": bad,
+            "french_left_out": {k: why for k, why in refused.items() if why},
             "quotes": [{"id": k, "role": role, "text": offered[k]["text"],
                         "may_be_cut_off": offered[k]["fragment"],
                         "source": f"{documents[offered[k]['doc']]['title']}, {documents[offered[k]['doc']]['year']}, "
@@ -176,7 +190,7 @@ def obj(properties, required):
 
 
 STRING = {"type": "string"}
-PICK = obj({"id": STRING, "role": STRING}, ["id", "role"])
+PICK = obj({"id": STRING, "role": STRING, "french": STRING}, ["id", "role"])
 TOOLS = {
     "list_documents": {"fn": list_documents, "schema": obj({}, []), "description": "List the guidelines on this machine."},
     "find_passages": {"fn": find_passages, "schema": obj({"question": STRING}, ["question"]),
@@ -185,7 +199,9 @@ TOOLS = {
         "fn": answer_with_quotes,
         "schema": obj({"question": STRING, "picks": {"type": "array", "items": PICK}}, ["question", "picks"]),
         "description": "Send up to 5 passage ids, each with role ANSWERS or RELATED. Send an empty list if no "
-                       "passage answers the question. The code writes the quotes. Add no text of your own."},
+                       "passage answers the question. The code writes the quotes. Only if the user asks for French, add "
+                       "to each pick \"french\": a complete, faithful translation of that passage, same numbers and "
+                       "units. Add no other text of your own."},
 }
 
 if __name__ == "__main__":
